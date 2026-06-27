@@ -707,9 +707,9 @@ export async function startServer({ port = 5000, serveFrontend = false } = {}) {
 
       const [overallStats] = await query(
         `
-        SELECT COUNT(DISTINCT b.id) as totalBills, COALESCE(SUM(b.total), 0) as totalRevenue,
-          COALESCE(AVG(b.total), 0) as averageOrderValue, COALESCE(SUM(bi.quantity), 0) as totalItemsSold
-        FROM bills b LEFT JOIN bill_items bi ON b.id = bi.billId ${dateFilter}
+        SELECT COUNT(b.id) as totalBills, COALESCE(SUM(b.total), 0) as totalRevenue,
+          COALESCE(AVG(b.total), 0) as averageOrderValue, COALESCE(SUM(items.totalQuantity), 0) as totalItemsSold
+        FROM bills b LEFT JOIN (SELECT billId, SUM(quantity) as totalQuantity FROM bill_items GROUP BY billId) items ON b.id = items.billId ${dateFilter}
       `,
         params
       );
